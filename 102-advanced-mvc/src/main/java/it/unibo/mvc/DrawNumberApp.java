@@ -2,7 +2,10 @@ package it.unibo.mvc;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
-import java.io.FileNotFoundException;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.Arrays;
 import java.util.List;
 
@@ -10,20 +13,22 @@ import java.util.List;
  * Application entry point for DrawNumber game.
  */
 public final class DrawNumberApp implements DrawNumberViewObserver {
-    private static final int MIN = 0;
-    private static final int MAX = 100;
-    private static final int ATTEMPTS = 10;
+    private int MIN;
+    private int MAX;
+    private int ATTEMPTS;
 
     private final DrawNumber model;
     private final List<DrawNumberView> views;
+
 
     /**
      * Constructor.
      *
      * @param views
      *            the views to attach
+     * @throws IOException if occurs an I/O error while reading
      */
-    public DrawNumberApp(final DrawNumberView... views) {
+    public DrawNumberApp(final DrawNumberView... views) throws IOException {
         /*
          * Side-effect proof
          */
@@ -32,8 +37,12 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
             view.setObserver(this);
             view.start();
         }
+
+        getConfigurationFromFile();
         this.model = new DrawNumberImpl(MIN, MAX, ATTEMPTS);
     }
+
+    
 
     @Override
     public void newAttempt(final int n) {
@@ -74,10 +83,37 @@ public final class DrawNumberApp implements DrawNumberViewObserver {
      *
      * @param args
      *            ignored
-     * @throws FileNotFoundException if the configuration file cannot be fetched
      */
-    public static void main(final String... args) throws FileNotFoundException {
+    public static void main(final String... args) throws IOException {
         new DrawNumberApp(new DrawNumberViewImpl());
+    }
+
+
+
+    @Override
+    public void getConfigurationFromFile() throws IOException {
+        
+            InputStream is = DrawNumberApp.class.getClassLoader().getResourceAsStream("config.yml");
+            InputStreamReader isr = new InputStreamReader(is);
+            BufferedReader bfr = new BufferedReader(isr);
+
+            String line;
+            while ( (line = bfr.readLine()) != null ) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] splitLine = line.split(":");
+                if (splitLine.length == 2) {
+                    if (splitLine[0].trim().equals("minimum") ) {
+                        this.MIN = Integer.parseInt(splitLine[1].trim());
+                    } else if (splitLine[0].trim().equals("maximum")) {
+                        this.MAX = Integer.parseInt(splitLine[1].trim());
+                    } else if (splitLine[0].trim().equals("attempts")) {
+                        this.ATTEMPTS = Integer.parseInt(splitLine[1].trim());
+                    }
+                }
+            }   
     }
 
 }

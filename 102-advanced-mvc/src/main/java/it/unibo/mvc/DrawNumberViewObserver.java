@@ -1,5 +1,7 @@
 package it.unibo.mvc;
 
+import java.io.IOException;
+
 /**
  * Controller interface.
  */
@@ -21,4 +23,11 @@ public interface DrawNumberViewObserver {
      * Gracefully quits from the application.
      */
     void quit();
+
+    /**
+     * Set the configuration from the configuration file
+     * 
+     * @throws IOException if an I/O error occurs while reading
+     */
+    void getConfigurationFromFile() throws IOException;
 }
