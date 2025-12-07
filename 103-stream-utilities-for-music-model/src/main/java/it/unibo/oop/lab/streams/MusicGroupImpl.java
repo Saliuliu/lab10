@@ -1,5 +1,6 @@
 package it.unibo.oop.lab.streams;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -32,42 +33,65 @@ public final class MusicGroupImpl implements MusicGroup {
 
     @Override
     public Stream<String> orderedSongNames() {
-        return null;
+        return songs.stream()
+                    .map(Song::getSongName)
+                    .sorted();
     }
 
     @Override
     public Stream<String> albumNames() {
-        return null;
+        return albums.keySet()
+                    .stream()
+                    .sorted();
     }
 
     @Override
     public Stream<String> albumInYear(final int year) {
-        return null;
+        return albums.entrySet()
+                    .stream()
+                    .filter(e -> e.getValue() == year)
+                    .map(Map.Entry::getKey)
+                    .sorted();
     }
 
     @Override
     public int countSongs(final String albumName) {
-        return -1;
+        return (int)songs.stream()
+                        .filter(s -> s.getAlbumName()
+                                        .map(albumName::equals)
+                                        .orElse(false))
+                        .count();
     }
 
     @Override
     public int countSongsInNoAlbum() {
-        return -1;
+        return (int)songs.stream()
+                        .filter(s -> s.getAlbumName().isEmpty())
+                        .count();
     }
 
     @Override
     public OptionalDouble averageDurationOfSongs(final String albumName) {
-        return OptionalDouble.empty();
+        return songs.stream()
+                    .filter(s -> s.getAlbumName()
+                                        .map(albumName::equals)
+                                        .orElse(false))
+                    .mapToDouble(Song::getDuration)
+                    .average();
     }
 
     @Override
     public Optional<String> longestSong() {
-        return Optional.empty();
+        return songs.stream()
+                    .max(Comparator.comparingDouble(Song::getDuration))
+                    .map(Song::getSongName);
     }
 
     @Override
     public Optional<String> longestAlbum() {
-        return Optional.empty();
+        return albums.entrySet().stream()
+                                .max(Map.Entry.comparingByValue())
+                                .map(Map.Entry::getKey);
     }
 
     private static final class Song {
